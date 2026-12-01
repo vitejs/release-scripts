@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, it, expect, onTestFinished } from "vitest";
@@ -97,6 +98,19 @@ describe("generateChangelog", () => {
     await updatePackageJsonVersion(fixture.path, "2.0.0");
     await generateChangelogForRelease(fixture.path);
     expect(await readChangelog(fixture.path)).toMatchSnapshot();
+  });
+
+  it("finishes writing the changelog before resolving", async () => {
+    const fixture = await createProjectFixture();
+    await initChangelog(fixture.path);
+    await gitCommit(fixture.path, "fix: fix a bug (#1)");
+    await updatePackageJsonVersion(fixture.path, "1.0.1");
+    await generateChangelog({ getPkgDir: () => fixture.path, tagPrefix: "" });
+
+    // Read synchronously right after resolving, as release workflows do with `extractChangelogEntry`
+    const changelog = readFileSync(path.join(fixture.path, "CHANGELOG.md"), "utf8");
+    expect(changelog).toContain("fix a bug");
+    expect(changelog).toContain("initial commit");
   });
 });
 

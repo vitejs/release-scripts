@@ -132,10 +132,12 @@ export const generateChangelog: typeof generateChangelogDef = async ({ getPkgDir
     ? fs.readFileSync(path.join(pkgDir, "CHANGELOG.md"), "utf-8")
     : "";
 
-  const writeStream = fs.createWriteStream(path.join(pkgDir, "CHANGELOG.md"));
+  let newChangelog = "";
   for await (const chunk of generator.write()) {
-    writeStream.write(chunk);
+    newChangelog += chunk;
   }
-  writeStream.write("\n");
-  writeStream.write(originalChangelog);
+  await fs.promises.writeFile(
+    path.join(pkgDir, "CHANGELOG.md"),
+    newChangelog + "\n" + originalChangelog,
+  );
 };
