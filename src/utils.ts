@@ -65,7 +65,7 @@ export function step(msg: string): void {
 }
 
 interface VersionChoice {
-  title: string;
+  label: string;
   value: string;
 }
 export function getVersionChoices(currentVersion: string): VersionChoice[] {
@@ -79,7 +79,7 @@ export function getVersionChoices(currentVersion: string): VersionChoice[] {
 
   let versionChoices: VersionChoice[] = [
     {
-      title: "next",
+      label: "next",
       value: inc(isStable ? "patch" : "prerelease"),
     },
   ];
@@ -87,45 +87,45 @@ export function getVersionChoices(currentVersion: string): VersionChoice[] {
   if (isStable) {
     versionChoices.push(
       {
-        title: "beta-minor",
+        label: "beta-minor",
         value: inc("preminor"),
       },
       {
-        title: "beta-major",
+        label: "beta-major",
         value: inc("premajor"),
       },
       {
-        title: "alpha-minor",
+        label: "alpha-minor",
         value: inc("preminor", "alpha"),
       },
       {
-        title: "alpha-major",
+        label: "alpha-major",
         value: inc("premajor", "alpha"),
       },
       {
-        title: "minor",
+        label: "minor",
         value: inc("minor"),
       },
       {
-        title: "major",
+        label: "major",
         value: inc("major"),
       },
     );
   } else if (currentAlpha) {
     versionChoices.push({
-      title: "beta",
+      label: "beta",
       value: inc("patch") + "-beta.0",
     });
   } else {
     versionChoices.push({
-      title: "stable",
+      label: "stable",
       value: inc("patch"),
     });
   }
-  versionChoices.push({ value: "custom", title: "custom" });
+  versionChoices.push({ value: "custom", label: "custom" });
 
   versionChoices = versionChoices.map((i) => {
-    i.title = `${i.title} (${i.value})`;
+    i.label = `${i.label} (${i.value})`;
     return i;
   });
 

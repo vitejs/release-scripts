@@ -1,4 +1,4 @@
-import prompts from "prompts";
+import { confirm, isCancel, select, text } from "@clack/prompts";
 import { isValid } from "verkit";
 import colors from "picocolors";
 import {
@@ -24,21 +24,15 @@ export const release: typeof def = async ({
   toTag,
   getPkgDir,
 }) => {
-  let targetVersion: string | undefined;
+  const selectedPkg =
+    packages.length > 1
+      ? await select({
+          message: "Select package",
+          options: packages.map((value) => ({ value })),
+        })
+      : packages[0];
 
-  const selectedPkg: string =
-    packages.length === 1
-      ? packages[0]
-      : (
-          await prompts({
-            type: "select",
-            name: "pkg",
-            message: "Select package",
-            choices: packages.map((i) => ({ value: i, title: i })),
-          })
-        ).pkg;
-
-  if (!selectedPkg) return;
+  if (isCancel(selectedPkg) || !selectedPkg) return;
 
   await logChangelog(selectedPkg);
 
@@ -48,34 +42,28 @@ export const release: typeof def = async ({
 
   if (messages.length) {
     for (const message of messages) console.log(formatMessage(message, pkg));
-    const { yes }: { yes: boolean } = await prompts({
-      type: "confirm",
-      name: "yes",
+    const proceed = await confirm({
       message: `${messages.length} messages from publint. Continue anyway?`,
+      initialValue: false,
     });
-    if (!yes) process.exit(1);
+    if (proceed !== true) process.exit(1);
   }
 
-  if (!targetVersion) {
-    const { release }: { release: string } = await prompts({
-      type: "select",
-      name: "release",
-      message: "Select release type",
-      choices: getVersionChoices(pkg.version),
-    });
+  const releaseType = await select({
+    message: "Select release type",
+    options: getVersionChoices(pkg.version),
+  });
+  if (isCancel(releaseType)) return;
 
-    if (release === "custom") {
-      const res: { version: string } = await prompts({
-        type: "text",
-        name: "version",
-        message: "Input custom version",
-        initial: pkg.version,
-      });
-      targetVersion = res.version;
-    } else {
-      targetVersion = release;
-    }
-  }
+  const targetVersion =
+    releaseType === "custom"
+      ? await text({
+          message: "Input custom version",
+          placeholder: pkg.version,
+          defaultValue: pkg.version,
+        })
+      : releaseType;
+  if (isCancel(targetVersion)) return;
 
   if (!targetVersion || !isValid(targetVersion)) {
     throw new Error(`invalid target version: ${targetVersion}`);
@@ -90,13 +78,12 @@ export const release: typeof def = async ({
     args.tag = "alpha";
   }
 
-  const { yes }: { yes: boolean } = await prompts({
-    type: "confirm",
-    name: "yes",
+  const confirmed = await confirm({
     message: `Releasing ${colors.yellow(tag)} Confirm?`,
+    initialValue: false,
   });
 
-  if (!yes) return;
+  if (confirmed !== true) return;
 
   step("\nUpdating package version...");
   updateVersion(pkgPath, targetVersion);
