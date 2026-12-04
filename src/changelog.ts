@@ -20,17 +20,7 @@ import {
   bold,
   type CommitNote,
   compareUrl,
-  type FinalTemplateContext,
-  type CommitKnownProps,
 } from "@conventional-changelog/template";
-
-declare module "conventional-changelog-conventionalcommits" {
-  export const DEFAULT_COMMIT_TYPES: readonly CommitType[];
-  export function formatCommitUrl<Commit extends CommitKnownProps = CommitKnownProps>(
-    context: FinalTemplateContext<Commit>,
-    commit: { hash?: string },
-  ): string;
-}
 
 interface ExtendedCommitNote extends CommitNote {
   commit: {
