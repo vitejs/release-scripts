@@ -31,7 +31,7 @@
     "verkit": "^0.5.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.12",
     "fs-fixture": "^2.16.2",
     "oxfmt": "^0.81.0",
     "rolldown": "^1.4.0",
